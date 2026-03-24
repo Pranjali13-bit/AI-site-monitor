@@ -1,0 +1,819 @@
+
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>AI Construction Monitor</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root{
+--bg-primary:#020617;
+--bg-secondary:#0f172a;
+--bg-card:rgba(255,255,255,0.04);
+--bg-card-hover:rgba(255,255,255,0.07);
+--border:rgba(255,255,255,0.06);
+--border-hover:rgba(255,255,255,0.12);
+--neon-blue:#3b82f6;
+--neon-purple:#8b5cf6;
+--neon-cyan:#06b6d4;
+--neon-pink:#ec4899;
+--accent:#f59e0b;
+--success:#22c55e;
+--danger:#ef4444;
+--warning:#f97316;
+--text-primary:#f1f5f9;
+--text-secondary:#94a3b8;
+--text-muted:#475569;
+--glow-blue:0 0 30px rgba(59,130,246,0.15);
+--glow-purple:0 0 30px rgba(139,92,246,0.15);
+--glow-cyan:0 0 30px rgba(6,182,212,0.12);
+--radius:16px;
+--radius-sm:10px;
+--transition:all 0.4s cubic-bezier(0.4,0,0.2,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg-primary);color:var(--text-primary);line-height:1.7;overflow-x:hidden}
+a{text-decoration:none;color:inherit}
+img{max-width:100%}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg-secondary)}
+::-webkit-scrollbar-thumb{background:var(--neon-blue);border-radius:10px}
+
+.reveal{opacity:0;transform:translateY(40px);transition:opacity 0.8s ease,transform 0.8s ease}
+.reveal.active{opacity:1;transform:translateY(0)}
+
+@keyframes fadeInUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+@keyframes float{0%,100%{transform:translate(0,0)}50%{transform:translate(-20px,-15px)}}
+@keyframes float2{0%,100%{transform:translate(0,0)}50%{transform:translate(15px,-25px)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+@keyframes glow-pulse{0%,100%{box-shadow:0 0 20px rgba(59,130,246,0.2)}50%{box-shadow:0 0 40px rgba(59,130,246,0.4)}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes countUp{from{opacity:0;transform:scale(0.5)}to{opacity:1;transform:scale(1)}}
+@keyframes borderGlow{0%,100%{border-color:rgba(59,130,246,0.3)}50%{border-color:rgba(139,92,246,0.5)}}
+
+.glass{background:var(--bg-card);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:var(--radius);transition:var(--transition)}
+.glass:hover{background:var(--bg-card-hover);border-color:var(--border-hover);box-shadow:var(--glow-blue)}
+
+.navbar{position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(2,6,23,0.8);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border-bottom:1px solid var(--border);padding:0 2rem;transition:var(--transition)}
+.navbar.scrolled{background:rgba(2,6,23,0.95);box-shadow:0 4px 30px rgba(0,0,0,0.3)}
+.nav-container{max-width:1300px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:70px}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-icon{width:42px;height:42px;background:linear-gradient(135deg,var(--neon-blue),var(--neon-purple));border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.1rem;box-shadow:0 0 25px rgba(59,130,246,0.3);transition:var(--transition)}
+.logo:hover .logo-icon{box-shadow:0 0 40px rgba(59,130,246,0.5);transform:rotate(-5deg) scale(1.05)}
+.logo-text h1{font-size:1rem;font-weight:700;color:var(--text-primary);line-height:1.2}
+.logo-text span{font-size:0.65rem;color:var(--text-secondary);font-weight:400;letter-spacing:0.5px}
+.nav-links{display:flex;list-style:none;gap:4px}
+.nav-links a{padding:8px 16px;border-radius:var(--radius-sm);font-size:0.82rem;font-weight:500;color:var(--text-secondary);transition:var(--transition);position:relative;overflow:hidden}
+.nav-links a::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(59,130,246,0.1),rgba(139,92,246,0.1));opacity:0;transition:var(--transition);border-radius:inherit}
+.nav-links a:hover::before,.nav-links a.active::before{opacity:1}
+.nav-links a:hover,.nav-links a.active{color:var(--text-primary)}
+.nav-toggle{display:none;background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--text-primary);padding:8px}
+
+.hero{min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:100px 2rem 80px;background:var(--bg-primary);position:relative;overflow:hidden}
+.hero-bg{position:absolute;inset:0;overflow:hidden}
+.hero-bg .orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:0.4}
+.hero-bg .orb-1{width:600px;height:600px;background:radial-gradient(circle,rgba(59,130,246,0.3),transparent 70%);top:-20%;left:-10%;animation:float 20s ease-in-out infinite}
+.hero-bg .orb-2{width:500px;height:500px;background:radial-gradient(circle,rgba(139,92,246,0.25),transparent 70%);bottom:-10%;right:-10%;animation:float2 18s ease-in-out infinite}
+.hero-bg .orb-3{width:300px;height:300px;background:radial-gradient(circle,rgba(6,182,212,0.2),transparent 70%);top:40%;left:50%;animation:float 15s ease-in-out infinite reverse}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.015) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.015) 1px,transparent 1px);background-size:60px 60px;mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,black 40%,transparent 100%)}
+.hero-content{position:relative;z-index:2;max-width:800px;animation:fadeInUp 1s ease}
+.hero-badge{display:inline-block;padding:6px 20px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.2);border-radius:50px;color:var(--accent);font-size:0.75rem;font-weight:500;margin-bottom:1.5rem;letter-spacing:0.5px}
+.hero h2{font-size:3.2rem;font-weight:800;line-height:1.15;margin-bottom:1rem;letter-spacing:-0.02em}
+.hero h2 .highlight{background:linear-gradient(135deg,var(--neon-blue),var(--neon-purple),var(--neon-cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero p{font-size:1.05rem;color:var(--text-secondary);margin-bottom:2rem;max-width:580px;margin-left:auto;margin-right:auto}
+.hero-author{display:inline-flex;align-items:center;gap:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);padding:8px 22px;border-radius:50px;margin-bottom:2rem;backdrop-filter:blur(10px)}
+.hero-author .avatar{width:34px;height:34px;background:linear-gradient(135deg,var(--neon-blue),var(--neon-purple));border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:0.8rem;box-shadow:0 0 15px rgba(59,130,246,0.3)}
+.hero-author span{color:var(--text-primary);font-weight:600;font-size:0.85rem}
+.hero-btns{display:flex;gap:15px;justify-content:center;flex-wrap:wrap}
+.btn{padding:12px 28px;border-radius:12px;font-size:0.85rem;font-weight:600;cursor:pointer;border:none;transition:var(--transition);display:inline-flex;align-items:center;gap:8px;font-family:inherit;position:relative;overflow:hidden}
+.btn::after{content:'';position:absolute;inset:0;opacity:0;transition:var(--transition)}
+.btn:active{transform:scale(0.97)}
+.btn-primary{background:linear-gradient(135deg,var(--neon-blue),var(--neon-purple));color:#fff;box-shadow:0 4px 25px rgba(59,130,246,0.3)}
+.btn-primary:hover{box-shadow:0 8px 40px rgba(59,130,246,0.5);transform:translateY(-2px)}
+.btn-outline{background:transparent;color:var(--text-primary);border:1px solid rgba(255,255,255,0.15)}
+.btn-outline:hover{background:rgba(255,255,255,0.05);border-color:rgba(255,255,255,0.3)}
+.btn-glow{animation:glow-pulse 3s ease-in-out infinite}
+
+.stats-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin:-35px 2rem 0;position:relative;z-index:5;max-width:1100px;margin-left:auto;margin-right:auto;background:var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:0 10px 50px rgba(0,0,0,0.3)}
+.stat-item{background:var(--bg-secondary);text-align:center;padding:1.5rem 1rem;transition:var(--transition)}
+.stat-item:hover{background:rgba(255,255,255,0.03)}
+.stat-icon{font-size:1.8rem;margin-bottom:0.4rem}
+.stat-value{font-size:1.4rem;font-weight:700;background:linear-gradient(135deg,var(--text-primary),var(--neon-blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat-label{font-size:0.72rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-top:2px}
+
+.section{padding:100px 2rem;max-width:1200px;margin:0 auto}
+.section-full{padding:100px 2rem;max-width:100%}
+.section-inner{max-width:1200px;margin:0 auto}
+.section-header{text-align:center;margin-bottom:3.5rem}
+.section-header h2{font-size:2.2rem;font-weight:800;margin-bottom:0.5rem;letter-spacing:-0.02em}
+.section-header p{color:var(--text-secondary);max-width:550px;margin:0 auto;font-size:0.9rem}
+.section-tag{display:inline-block;padding:4px 14px;background:linear-gradient(135deg,rgba(59,130,246,0.15),rgba(139,92,246,0.15));border:1px solid rgba(59,130,246,0.2);color:var(--neon-blue);border-radius:50px;font-size:0.7rem;font-weight:600;margin-bottom:0.8rem;letter-spacing:1px;text-transform:uppercase}
+
+.features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}
+.feature-card{padding:2rem;text-align:center;cursor:default}
+.feature-card:hover{transform:translateY(-4px) scale(1.02)}
+.feature-card .feat-icon{width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin:0 auto 1rem;transition:var(--transition)}
+.feature-card:hover .feat-icon{transform:scale(1.1)}
+.feature-card h3{font-size:0.95rem;font-weight:600;margin-bottom:0.4rem}
+.feature-card p{font-size:0.8rem;color:var(--text-secondary);line-height:1.6}
+
+.upload-zone{border:2px dashed rgba(59,130,246,0.3);border-radius:var(--radius);padding:3rem 2rem;text-align:center;transition:var(--transition);cursor:pointer;position:relative;animation:borderGlow 4s ease-in-out infinite}
+.upload-zone:hover{border-color:var(--neon-blue);background:rgba(59,130,246,0.05);box-shadow:0 0 40px rgba(59,130,246,0.1)}
+.upload-zone i{font-size:2.5rem;background:linear-gradient(135deg,var(--neon-blue),var(--neon-purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:1rem;display:block}
+.upload-zone h3{font-size:1rem;font-weight:600;margin-bottom:0.3rem}
+.upload-zone p{color:var(--text-muted);font-size:0.8rem}
+.upload-zone input[type="file"]{position:absolute;inset:0;opacity:0;cursor:pointer}
+
+.results-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:1.5rem}
+.result-card{overflow:hidden}
+.result-card img,.result-card canvas{width:100%;height:300px;object-fit:cover;display:block}
+.result-card .card-label{padding:0.8rem 1rem;font-weight:600;font-size:0.82rem;text-align:center;border-top:1px solid var(--border);color:var(--text-secondary)}
+
+.detection-summary{display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;margin-top:1.5rem}
+.det-card{padding:1.2rem;text-align:center}
+.det-card .det-num{font-size:2rem;font-weight:800}
+.det-card .det-label{font-size:0.72rem;color:var(--text-muted);margin-top:2px}
+.count-animate{animation:countUp 0.6s ease}
+
+.alert-box{padding:1rem 1.5rem;border-radius:var(--radius-sm);margin-top:0.8rem;display:flex;align-items:center;gap:10px;font-weight:500;font-size:0.85rem;backdrop-filter:blur(10px)}
+.alert-danger{background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);color:var(--danger)}
+.alert-warning{background:rgba(249,115,22,0.08);border:1px solid rgba(249,115,22,0.2);color:var(--warning)}
+.alert-success{background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.2);color:var(--success)}
+.alert-info{background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.2);color:var(--neon-blue)}
+
+.detection-table{width:100%;margin-top:1.5rem;overflow:hidden}
+.detection-table table{width:100%;border-collapse:collapse}
+.detection-table th{background:rgba(255,255,255,0.03);color:var(--text-secondary);padding:12px 16px;text-align:left;font-size:0.72rem;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid var(--border)}
+.detection-table td{padding:10px 16px;border-bottom:1px solid var(--border);font-size:0.82rem;color:var(--text-primary)}
+.detection-table tr:last-child td{border-bottom:none}
+.detection-table tr:hover td{background:rgba(59,130,246,0.03)}
+
+.processing-overlay{position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,0.85);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;flex-direction:column;gap:1.5rem}
+.processing-overlay.show{display:flex}
+.processing-spinner{width:50px;height:50px;border:3px solid var(--border);border-top-color:var(--neon-blue);border-radius:50%;animation:spin 0.8s linear infinite}
+.processing-text{color:var(--text-secondary);font-size:0.9rem;font-weight:500}
+.processing-steps{display:flex;flex-direction:column;gap:0.4rem;text-align:left}
+.processing-step{display:flex;align-items:center;gap:8px;font-size:0.8rem;color:var(--text-muted);transition:var(--transition)}
+.processing-step.done{color:var(--success)}
+.processing-step.active{color:var(--neon-blue)}
+.processing-step i{width:16px;text-align:center}
+
+.dashboard-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem}
+.dash-card{padding:1.5rem;position:relative;overflow:hidden}
+.dash-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--neon-blue),var(--neon-purple))}
+.dash-card.energy::before{background:linear-gradient(90deg,#eab308,#f59e0b)}
+.dash-card.solar::before{background:linear-gradient(90deg,#22c55e,#16a34a)}
+.dash-card.cost::before{background:linear-gradient(90deg,#3b82f6,#8b5cf6)}
+.dash-card.co2::before{background:linear-gradient(90deg,#8b5cf6,#ec4899)}
+.dash-card.water::before{background:linear-gradient(90deg,#06b6d4,#0891b2)}
+.dash-card.rain::before{background:linear-gradient(90deg,#60a5fa,#3b82f6)}
+.dash-card .dash-icon{font-size:1.6rem;margin-bottom:0.4rem}
+.dash-card .dash-value{font-size:1.4rem;font-weight:700}
+.dash-card .dash-label{font-size:0.72rem;color:var(--text-muted)}
+.dash-card .dash-change{font-size:0.7rem;color:var(--success);font-weight:600;margin-top:4px}
+
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+.chart-box{padding:1.5rem}
+.chart-box h3{font-size:0.88rem;margin-bottom:1rem;color:var(--text-primary);font-weight:600}
+
+.report-container{padding:2.5rem}
+.report-table{width:100%;border-collapse:collapse;margin:1rem 0}
+.report-table th,.report-table td{padding:10px 16px;text-align:left;border-bottom:1px solid var(--border);font-size:0.82rem}
+.report-table th{color:var(--text-secondary);font-weight:600;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.5px}
+
+.meta-bar{display:flex;gap:1rem;flex-wrap:wrap;margin:1rem 0;align-items:center}
+.meta-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:50px;font-size:0.7rem;font-weight:500;background:rgba(255,255,255,0.04);border:1px solid var(--border);color:var(--text-secondary)}
+.meta-badge i{font-size:0.6rem}
+.meta-badge.live{color:var(--success);border-color:rgba(34,197,94,0.3);background:rgba(34,197,94,0.05)}
+.meta-badge.live::before{content:'';width:6px;height:6px;background:var(--success);border-radius:50%;animation:pulse 2s infinite}
+
+.footer{background:var(--bg-secondary);border-top:1px solid var(--border);color:var(--text-secondary);padding:3rem 2rem;text-align:center}
+.footer h3{color:var(--text-primary);font-size:1.1rem;margin-bottom:0.3rem;font-weight:700}
+.footer p{font-size:0.8rem}
+.social-links{margin-top:1rem;display:flex;gap:10px;justify-content:center}
+.social-links a{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,0.04);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--text-muted);transition:var(--transition)}
+.social-links a:hover{background:var(--neon-blue);color:#fff;border-color:var(--neon-blue);box-shadow:0 0 20px rgba(59,130,246,0.3);transform:translateY(-2px)}
+
+#resultArea{display:none;animation:fadeInUp 0.6s ease}
+
+@media(max-width:900px){
+.nav-links{display:none}
+.nav-toggle{display:block}
+.nav-links.open{display:flex;flex-direction:column;position:absolute;top:70px;left:0;right:0;background:rgba(2,6,23,0.95);backdrop-filter:blur(20px);padding:1rem;border-bottom:1px solid var(--border)}
+.hero h2{font-size:2rem}
+.stats-bar{grid-template-columns:repeat(2,1fr);margin:-25px 1rem 0}
+.dashboard-grid{grid-template-columns:repeat(2,1fr)}
+.detection-summary{grid-template-columns:repeat(3,1fr)}
+.charts-grid{grid-template-columns:1fr}
+.features-grid{grid-template-columns:1fr}
+.results-grid{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+.stats-bar{grid-template-columns:1fr 1fr}
+.dashboard-grid{grid-template-columns:1fr 1fr}
+.detection-summary{grid-template-columns:1fr 1fr}
+.hero h2{font-size:1.6rem}
+.hero p{font-size:0.9rem}
+}
+</style>
+</head>
+<body>
+
+<div class="processing-overlay" id="processingOverlay">
+<div class="processing-spinner"></div>
+<div class="processing-text" id="processingText">Initializing AI Engine...</div>
+<div class="processing-steps" id="processingSteps">
+<div class="processing-step" id="step1"><i class="fas fa-circle"></i> Loading YOLOv8 model...</div>
+<div class="processing-step" id="step2"><i class="fas fa-circle"></i> Analyzing image...</div>
+<div class="processing-step" id="step3"><i class="fas fa-circle"></i> Detecting objects...</div>
+<div class="processing-step" id="step4"><i class="fas fa-circle"></i> Checking PPE compliance...</div>
+<div class="processing-step" id="step5"><i class="fas fa-circle"></i> Generating report...</div>
+</div>
+</div>
+
+<nav class="navbar" id="navbar">
+<div class="nav-container">
+<a href="#home" class="logo">
+<div class="logo-icon"><i class="fas fa-hard-hat"></i></div>
+<div class="logo-text"><h1>AI Site Monitor</h1></div>
+</a>
+<button class="nav-toggle" onclick="toggleNav()"><i class="fas fa-bars"></i></button>
+<ul class="nav-links" id="navLinks">
+<li><a href="#home" class="active" onclick="setActive(this)">🏠 Home</a></li>
+<li><a href="#detection" onclick="setActive(this)">🔍 Detection</a></li>
+<li><a href="#energy" onclick="setActive(this)">⚡ Energy</a></li>
+<li><a href="#water" onclick="setActive(this)">💧 Water</a></li>
+<li><a href="#report" onclick="setActive(this)">📋 Report</a></li>
+</ul>
+</div>
+</nav>
+
+<section class="hero" id="home">
+<div class="hero-bg">
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+<div class="hero-grid"></div>
+</div>
+<div class="hero-content">
+<span class="hero-badge">🎓 Final Year Engineering Project — 2025</span>
+<h2>AI-Based Construction<br>Site <span class="highlight">Monitoring System</span></h2>
+<p>Using Drones, Computer Vision & YOLOv8 for intelligent safety detection, progress tracking & sustainable building management.</p>
+<div class="hero-btns">
+<a href="#detection" class="btn btn-primary btn-glow"><i class="fas fa-search"></i> Try AI Detection</a>
+<a href="#energy" class="btn btn-outline"><i class="fas fa-chart-line"></i> View Dashboard</a>
+</div>
+</div>
+</section>
+
+<div class="stats-bar">
+<div class="stat-item"><div class="stat-icon">🤖</div><div class="stat-value">YOLOv8</div><div class="stat-label">AI Model</div></div>
+<div class="stat-item"><div class="stat-icon">🦺</div><div class="stat-value">PPE</div><div class="stat-label">Safety Check</div></div>
+<div class="stat-item"><div class="stat-icon">⚡</div><div class="stat-value" data-count="32">0%</div><div class="stat-label">Energy Saved</div></div>
+<div class="stat-item"><div class="stat-icon">💧</div><div class="stat-value" data-count="45">0%</div><div class="stat-label">Water Saved</div></div>
+</div>
+
+<section class="section reveal" id="features">
+<div class="section-header">
+<span class="section-tag">Features</span>
+<h2>What This System Does</h2>
+<p>AI-powered construction monitoring with drone imagery analysis</p>
+</div>
+<div class="features-grid">
+<div class="feature-card glass">
+<div class="feat-icon" style="background:rgba(59,130,246,0.1);color:var(--neon-blue);border:1px solid rgba(59,130,246,0.15)"><i class="fas fa-search"></i></div>
+<h3>Object Detection</h3>
+<p>Detect workers, vehicles, machinery and materials using YOLOv8 deep learning</p>
+</div>
+<div class="feature-card glass">
+<div class="feat-icon" style="background:rgba(245,158,11,0.1);color:var(--accent);border:1px solid rgba(245,158,11,0.15)"><i class="fas fa-hard-hat"></i></div>
+<h3>PPE Monitoring</h3>
+<p>Check if workers are wearing helmets, vests and safety gear automatically</p>
+</div>
+<div class="feature-card glass">
+<div class="feat-icon" style="background:rgba(34,197,94,0.1);color:var(--success);border:1px solid rgba(34,197,94,0.15)"><i class="fas fa-chart-bar"></i></div>
+<h3>Progress Tracking</h3>
+<p>Compare site images with BIM models to track construction progress</p>
+</div>
+<div class="feature-card glass">
+<div class="feat-icon" style="background:rgba(236,72,153,0.1);color:var(--neon-pink);border:1px solid rgba(236,72,153,0.15)"><i class="fas fa-exclamation-triangle"></i></div>
+<h3>Safety Alerts</h3>
+<p>Real-time alerts for safety violations and hazardous conditions</p>
+</div>
+<div class="feature-card glass">
+<div class="feat-icon" style="background:rgba(139,92,246,0.1);color:var(--neon-purple);border:1px solid rgba(139,92,246,0.15)"><i class="fas fa-bolt"></i></div>
+<h3>Energy Management</h3>
+<p>AI-optimized energy consumption with solar integration analytics</p>
+</div>
+<div class="feature-card glass">
+<div class="feat-icon" style="background:rgba(6,182,212,0.1);color:var(--neon-cyan);border:1px solid rgba(6,182,212,0.15)"><i class="fas fa-tint"></i></div>
+<h3>Water Conservation</h3>
+<p>Smart rainwater harvesting with predictive water management</p>
+</div>
+</div>
+</section>
+
+<section class="section-full reveal" id="detection" style="background:var(--bg-secondary);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+<div class="section-inner">
+<div class="section-header">
+<span class="section-tag">AI Detection</span>
+<h2>🔍 Upload & Analyse Site Image</h2>
+<p>Upload a construction site photo to detect objects and safety violations</p>
+</div>
+<div class="upload-zone glass" id="uploadZone">
+<i class="fas fa-cloud-upload-alt"></i>
+<h3>Drop image here or click to upload</h3>
+<p>Supports JPG, PNG, WEBP — construction site images</p>
+<input type="file" id="imageInput" accept="image/*" onchange="handleUpload(this)">
+</div>
+<div id="resultArea">
+<div class="meta-bar" id="metaBar"></div>
+<div class="results-grid">
+<div class="result-card glass"><div class="card-label">📷 Original Image</div><img id="uploadedImage" src="" alt="Uploaded"></div>
+<div class="result-card glass"><div class="card-label">🎯 AI Detection Result</div><canvas id="resultCanvas"></canvas></div>
+</div>
+<div class="detection-summary" id="detSummary"></div>
+<div id="alertArea"></div>
+<div class="detection-table glass" id="detTable"></div>
+</div>
+</div>
+</section>
+
+<section class="section reveal" id="energy">
+<div class="section-header">
+<span class="section-tag">Energy</span>
+<h2>⚡ AI-Based Energy Dashboard</h2>
+<p>Smart energy management with solar integration</p>
+</div>
+<div class="dashboard-grid">
+<div class="dash-card glass energy"><div class="dash-icon">⚡</div><div class="dash-value" data-count="14200">0</div><div class="dash-label">Energy Saved (kWh/yr)</div><div class="dash-change">↓ 32% vs Conventional</div></div>
+<div class="dash-card glass solar"><div class="dash-icon">☀️</div><div class="dash-value" data-count="16700">0</div><div class="dash-label">Solar Generated (kWh)</div><div class="dash-change">↑ 82% Self-consumption</div></div>
+<div class="dash-card glass cost"><div class="dash-icon">💰</div><div class="dash-value">₹<span data-count="113600">0</span></div><div class="dash-label">Cost Saved</div><div class="dash-change">↓ 22% Annual Bills</div></div>
+<div class="dash-card glass co2"><div class="dash-icon">🌱</div><div class="dash-value"><span data-count="4">0</span>.2 Tons</div><div class="dash-label">CO₂ Reduced</div><div class="dash-change">🌍 Environmental Impact</div></div>
+</div>
+<div class="charts-grid">
+<div class="chart-box glass"><h3>📊 Conventional vs AI-Optimized Energy (kWh)</h3><canvas id="energyBarChart"></canvas></div>
+<div class="chart-box glass"><h3>☀️ Solar Generation vs Building Load</h3><canvas id="solarLineChart"></canvas></div>
+<div class="chart-box glass"><h3>🏢 Energy Consumption Breakdown</h3><canvas id="energyPieChart"></canvas></div>
+<div class="chart-box glass"><h3>⚡ Energy Source Mix</h3><canvas id="sourcePieChart"></canvas></div>
+</div>
+</section>
+
+<section class="section-full reveal" id="water" style="background:var(--bg-secondary);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+<div class="section-inner">
+<div class="section-header">
+<span class="section-tag">Water</span>
+<h2>💧 Smart Water Conservation Dashboard</h2>
+<p>AI-assisted rainwater harvesting system analytics</p>
+</div>
+<div class="dashboard-grid">
+<div class="dash-card glass water"><div class="dash-icon">💧</div><div class="dash-value"><span data-count="900">0</span> KL</div><div class="dash-label">Rainwater Harvested</div><div class="dash-change">Annual Collection</div></div>
+<div class="dash-card glass rain"><div class="dash-icon">📉</div><div class="dash-value"><span data-count="45">0</span>%</div><div class="dash-label">Municipal Water Saved</div><div class="dash-change">↓ Reduced Dependency</div></div>
+<div class="dash-card glass cost"><div class="dash-icon">💰</div><div class="dash-value">₹<span data-count="40500">0</span></div><div class="dash-label">Water Cost Saved</div><div class="dash-change">Annual Savings</div></div>
+<div class="dash-card glass solar"><div class="dash-icon">🪣</div><div class="dash-value"><span data-count="72">0</span>%</div><div class="dash-label">Current Tank Level</div><div class="dash-change">✅ Sufficient</div></div>
+</div>
+<div class="charts-grid">
+<div class="chart-box glass"><h3>🌧️ Rainfall vs Harvested Water</h3><canvas id="waterBarChart"></canvas></div>
+<div class="chart-box glass"><h3>📉 Municipal Water Dependency</h3><canvas id="waterLineChart"></canvas></div>
+<div class="chart-box glass"><h3>💧 Harvested Water Usage</h3><canvas id="waterPieChart"></canvas></div>
+<div class="chart-box glass"><h3>🪣 Tank Level Gauge</h3><canvas id="tankGauge"></canvas></div>
+</div>
+</div>
+</section>
+
+<section class="section reveal" id="report">
+<div class="section-header">
+<span class="section-tag">Report</span>
+<h2>📋 Site Monitoring Report</h2>
+<p>Auto-generated construction site report</p>
+</div>
+<div class="report-container glass">
+<h3 style="margin-bottom:1rem;font-size:1rem">🏗️ Project Overview</h3>
+<table class="report-table">
+<tr><th>Parameter</th><th>Details</th></tr>
+<tr><td>Project Name</td><td>Smart Sustainable Building</td></tr>
+<tr><td>Location</td><td>Mumbai, Maharashtra, India</td></tr>
+<tr><td>Phase</td><td>Superstructure — Floor 5 / 12</td></tr>
+<tr><td>Completion</td><td>42%</td></tr>
+</table>
+<h3 style="margin:2rem 0 1rem;font-size:1rem">🦺 Safety Summary</h3>
+<table class="report-table">
+<tr><th>Metric</th><th>Value</th><th>Status</th></tr>
+<tr><td>Workers Monitored</td><td id="rptWorkers">45</td><td>✅</td></tr>
+<tr><td>PPE Compliance</td><td id="rptPPE">87%</td><td>⚠️</td></tr>
+<tr><td>Helmet Violations</td><td id="rptHelmet">4</td><td>🔴</td></tr>
+<tr><td>Vest Violations</td><td id="rptVest">2</td><td>🟡</td></tr>
+<tr><td>Accidents Today</td><td>0</td><td>✅</td></tr>
+</table>
+<h3 style="margin:2rem 0 1rem;font-size:1rem">📊 Performance</h3>
+<table class="report-table">
+<tr><th>System</th><th>Metric</th><th>Value</th></tr>
+<tr><td>⚡ Energy</td><td>Monthly Saved</td><td>1,800 kWh</td></tr>
+<tr><td>☀️ Solar</td><td>Generation</td><td>2,300 kWh</td></tr>
+<tr><td>🌱 CO₂</td><td>Reduced</td><td>1.5 tons</td></tr>
+<tr><td>💧 Water</td><td>Harvested</td><td>224 KL</td></tr>
+<tr><td>💧 Water</td><td>Municipal ↓</td><td>45%</td></tr>
+</table>
+<h3 style="margin:2rem 0 1rem;font-size:1rem">🚨 Action Items</h3>
+<table class="report-table">
+<tr><th>Priority</th><th>Action Required</th></tr>
+<tr><td style="color:var(--danger)">🔴 HIGH</td><td>Workers without helmets — enforce immediately</td></tr>
+<tr><td style="color:var(--warning)">🟡 MEDIUM</td><td>Workers missing vests near crane — issue warning</td></tr>
+<tr><td style="color:var(--success)">🟢 LOW</td><td>Solar panel efficiency ↓ 5% — schedule cleaning</td></tr>
+<tr><td style="color:var(--success)">🟢 LOW</td><td>Water tank at 72% — prepare overflow routing</td></tr>
+</table>
+<div style="text-align:center;margin-top:2rem">
+<button class="btn btn-primary" onclick="downloadReport()"><i class="fas fa-download"></i> Download Report</button>
+</div>
+</div>
+</section>
+
+<footer class="footer">
+<div class="logo" style="justify-content:center;margin-bottom:1rem">
+<div class="logo-icon"><i class="fas fa-hard-hat"></i></div>
+</div>
+<h3>AI Construction Monitor</h3>
+<p>AI-Based Construction Site Monitoring System</p>
+<p style="font-size:0.75rem;margin-top:0.2rem">Final Year Engineering Project © 2025</p>
+<div class="social-links">
+<a href="#"><i class="fab fa-linkedin-in"></i></a>
+<a href="#"><i class="fab fa-github"></i></a>
+<a href="#"><i class="fas fa-envelope"></i></a>
+</div>
+<p style="margin-top:1.5rem;font-size:0.65rem;color:var(--text-muted)">Built with YOLOv8 · Computer Vision · AI · Chart.js</p>
+</footer>
+
+<script>
+/* ===========================================
+   NAVBAR SCROLL & TOGGLE
+=========================================== */
+window.addEventListener('scroll',()=>{
+document.getElementById('navbar').classList.toggle('scrolled',window.scrollY>50);
+});
+function toggleNav(){document.getElementById('navLinks').classList.toggle('open')}
+function setActive(el){
+document.querySelectorAll('.nav-links a').forEach(a=>a.classList.remove('active'));
+el.classList.add('active');
+document.getElementById('navLinks').classList.remove('open');
+}
+
+/* ===========================================
+   SCROLL REVEAL
+=========================================== */
+const observer=new IntersectionObserver((entries)=>{
+entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('active');animateCounters(e.target)}});
+},{threshold:0.1});
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+
+/* ===========================================
+   COUNTER ANIMATION
+=========================================== */
+function animateCounters(container){
+container.querySelectorAll('[data-count]').forEach(el=>{
+if(el.dataset.animated) return;
+el.dataset.animated='1';
+const target=parseInt(el.dataset.count);
+const duration=1500;
+const start=performance.now();
+const isPercent=el.closest('.stat-value')&&el.textContent.includes('%');
+function update(now){
+const elapsed=now-start;
+const progress=Math.min(elapsed/duration,1);
+const eased=1-Math.pow(1-progress,3);
+const current=Math.floor(target*eased);
+if(target>1000)el.textContent=current.toLocaleString();
+else el.textContent=current;
+if(isPercent)el.textContent=current+'%';
+if(progress<1)requestAnimationFrame(update);
+else{
+if(target>1000)el.textContent=target.toLocaleString();
+else el.textContent=target;
+if(isPercent)el.textContent=target+'%';
+}
+}
+requestAnimationFrame(update);
+});
+}
+setTimeout(()=>{
+document.querySelectorAll('.stats-bar [data-count]').forEach(el=>{
+if(el.dataset.animated) return;
+el.dataset.animated='1';
+const target=parseInt(el.dataset.count);
+const duration=1500;const start=performance.now();
+function update(now){
+const p=Math.min((now-start)/duration,1);
+const v=Math.floor(target*(1-Math.pow(1-p,3)));
+el.textContent=v+'%';
+if(p<1)requestAnimationFrame(update);else el.textContent=target+'%';
+}
+requestAnimationFrame(update);
+});
+},500);
+
+/* ===========================================
+   AI DETECTION — SIMULATED
+=========================================== */
+let lastDetections=[];
+
+function handleUpload(input){
+const file=input.files[0];
+if(!file) return;
+const reader=new FileReader();
+reader.onload=function(e){
+const img=new Image();
+img.onload=function(){
+document.getElementById('uploadedImage').src=e.target.result;
+showProcessing(img);
+};
+img.src=e.target.result;
+};
+reader.readAsDataURL(file);
+}
+
+function showProcessing(img){
+const overlay=document.getElementById('processingOverlay');
+overlay.classList.add('show');
+const steps=['step1','step2','step3','step4','step5'];
+const texts=['Loading YOLOv8 model...','Analyzing image...','Detecting objects...','Checking PPE compliance...','Generating report...'];
+steps.forEach(s=>{const el=document.getElementById(s);el.classList.remove('done','active');el.querySelector('i').className='fas fa-circle';});
+let i=0;
+function nextStep(){
+if(i>0){
+const prev=document.getElementById(steps[i-1]);
+prev.classList.remove('active');prev.classList.add('done');
+prev.querySelector('i').className='fas fa-check-circle';
+}
+if(i<steps.length){
+const cur=document.getElementById(steps[i]);
+cur.classList.add('active');
+cur.querySelector('i').className='fas fa-spinner fa-spin';
+document.getElementById('processingText').textContent=texts[i];
+i++;
+setTimeout(nextStep,400+Math.random()*300);
+}else{
+setTimeout(()=>{
+overlay.classList.remove('show');
+document.getElementById('resultArea').style.display='block';
+simulateDetection(img);
+document.getElementById('resultArea').scrollIntoView({behavior:'smooth',block:'start'});
+},300);
+}
+}
+nextStep();
+}
+
+function rand(min,max){return Math.random()*(max-min)+min}
+function randInt(min,max){return Math.floor(rand(min,max+1))}
+
+function simulateDetection(img){
+const canvas=document.getElementById('resultCanvas');
+const ctx=canvas.getContext('2d');
+canvas.width=img.width;canvas.height=img.height;
+ctx.drawImage(img,0,0);
+const w=img.width,h=img.height;
+
+const now=new Date();
+const timestamp=now.toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+
+const numWorkers=randInt(4,12);
+const numVehicles=randInt(1,4);
+const safeRate=rand(0.7,0.9);
+const detections=[];
+const usedAreas=[];
+
+function noOverlap(x,y,bw,bh){
+for(const a of usedAreas){
+const ox=Math.max(0,Math.min(x+bw,a.x+a.w)-Math.max(x,a.x));
+const oy=Math.max(0,Math.min(y+bh,a.y+a.h)-Math.max(y,a.y));
+if(ox*oy>bw*bh*0.3)return false;
+}
+return true;
+}
+
+for(let i=0;i<numWorkers;i++){
+let x,y,bw,bh,tries=0;
+do{
+bw=w*rand(0.06,0.12);bh=h*rand(0.25,0.45);
+x=rand(w*0.03,w-bw-w*0.03);y=rand(h*0.1,h-bh-h*0.05);
+tries++;
+}while(!noOverlap(x,y,bw,bh)&&tries<20);
+usedAreas.push({x,y,w:bw,h:bh});
+const safe=Math.random()<safeRate;
+const helmet=safe?true:Math.random()>0.5;
+const vest=safe?true:(helmet?Math.random()>0.4:true);
+detections.push({label:'Worker',x,y,bw,bh,conf:rand(0.82,0.98),helmet,vest});
+}
+
+const vehicleTypes=['Truck','Crane','Excavator','Loader'];
+for(let i=0;i<numVehicles;i++){
+let x,y,bw,bh,tries=0;
+do{
+bw=w*rand(0.12,0.25);bh=h*rand(0.15,0.30);
+x=rand(w*0.05,w-bw-w*0.05);y=rand(h*0.4,h-bh-h*0.05);
+tries++;
+}while(!noOverlap(x,y,bw,bh)&&tries<20);
+usedAreas.push({x,y,w:bw,h:bh});
+detections.push({label:vehicleTypes[i%vehicleTypes.length],x,y,bw,bh,conf:rand(0.85,0.97),helmet:null,vest:null});
+}
+
+lastDetections=detections;
+
+detections.forEach(d=>{
+let color;
+if(d.label==='Worker'){
+color=(d.helmet&&d.vest)?'#22c55e':'#ef4444';
+}else{
+color='#f59e0b';
+}
+// glow
+ctx.shadowColor=color;ctx.shadowBlur=15;
+ctx.strokeStyle=color;
+ctx.lineWidth=Math.max(2,w*0.003);
+ctx.strokeRect(d.x,d.y,d.bw,d.bh);
+ctx.shadowBlur=0;
+
+// corner accents
+const cl=Math.min(d.bw,d.bh)*0.2;
+ctx.lineWidth=Math.max(3,w*0.004);
+ctx.beginPath();ctx.moveTo(d.x,d.y+cl);ctx.lineTo(d.x,d.y);ctx.lineTo(d.x+cl,d.y);ctx.stroke();
+ctx.beginPath();ctx.moveTo(d.x+d.bw-cl,d.y);ctx.lineTo(d.x+d.bw,d.y);ctx.lineTo(d.x+d.bw,d.y+cl);ctx.stroke();
+ctx.beginPath();ctx.moveTo(d.x,d.y+d.bh-cl);ctx.lineTo(d.x,d.y+d.bh);ctx.lineTo(d.x+cl,d.y+d.bh);ctx.stroke();
+ctx.beginPath();ctx.moveTo(d.x+d.bw-cl,d.y+d.bh);ctx.lineTo(d.x+d.bw,d.y+d.bh);ctx.lineTo(d.x+d.bw,d.y+d.bh-cl);ctx.stroke();
+
+let tag=d.label+' '+Math.round(d.conf*100)+'%';
+if(d.label==='Worker'){
+let issues=[];
+if(!d.helmet)issues.push('NO HELMET');
+if(!d.vest)issues.push('NO VEST');
+if(issues.length)tag+=' | '+issues.join(', ');
+}
+const fontSize=Math.max(11,w*0.012);
+ctx.font=`600 ${fontSize}px Inter,sans-serif`;
+const tm=ctx.measureText(tag);
+const pad=5;
+ctx.fillStyle=color;
+ctx.globalAlpha=0.9;
+ctx.beginPath();
+const rx=d.x,ry=d.y-fontSize-pad*2,rw=tm.width+pad*2+16,rh=fontSize+pad*2,r=4;
+ctx.moveTo(rx+r,ry);ctx.lineTo(rx+rw-r,ry);ctx.quadraticCurveTo(rx+rw,ry,rx+rw,ry+r);ctx.lineTo(rx+rw,ry+rh-r);ctx.quadraticCurveTo(rx+rw,ry+rh,rx+rw-r,ry+rh);ctx.lineTo(rx+r,ry+rh);ctx.quadraticCurveTo(rx,ry+rh,rx,ry+rh-r);ctx.lineTo(rx,ry+r);ctx.quadraticCurveTo(rx,ry,rx+r,ry);ctx.fill();
+ctx.globalAlpha=1;
+ctx.fillStyle='#fff';
+ctx.fillText(tag,d.x+pad+8,d.y-pad-2);
+
+// confidence dot
+ctx.fillStyle=color;
+ctx.beginPath();ctx.arc(d.x+pad+3,d.y-pad-fontSize/2,3,0,Math.PI*2);ctx.fill();
+});
+
+const workers=detections.filter(d=>d.label==='Worker');
+const safe=workers.filter(d=>d.helmet&&d.vest);
+const noHelmet=workers.filter(d=>d.helmet===false);
+const noVest=workers.filter(d=>d.vest===false);
+const vehicles=detections.filter(d=>d.label!=='Worker');
+const compliancePct=workers.length?Math.round(safe.length/workers.length*100):100;
+const modelAccuracy=(91+rand(0,3)).toFixed(1);
+
+document.getElementById('metaBar').innerHTML=`
+<div class="meta-badge live">Live Analysis</div>
+<div class="meta-badge"><i class="fas fa-clock"></i> ${timestamp}</div>
+<div class="meta-badge"><i class="fas fa-microchip"></i> AI Model: YOLOv8 (Simulated)</div>
+<div class="meta-badge"><i class="fas fa-bullseye"></i> Model Accuracy: ${modelAccuracy}%</div>
+<div class="meta-badge"><i class="fas fa-layer-group"></i> Objects: ${detections.length}</div>
+`;
+
+document.getElementById('detSummary').innerHTML=`
+<div class="det-card glass"><div class="det-num count-animate" style="color:var(--neon-blue)">${workers.length}</div><div class="det-label">👷 Workers</div></div>
+<div class="det-card glass"><div class="det-num count-animate" style="color:var(--success)">${safe.length}</div><div class="det-label">✅ Safe</div></div>
+<div class="det-card glass"><div class="det-num count-animate" style="color:var(--danger)">${noHelmet.length}</div><div class="det-label">🚫 No Helmet</div></div>
+<div class="det-card glass"><div class="det-num count-animate" style="color:var(--warning)">${noVest.length}</div><div class="det-label">🚫 No Vest</div></div>
+<div class="det-card glass"><div class="det-num count-animate" style="color:var(--accent)">${vehicles.length}</div><div class="det-label">🚛 Vehicles</div></div>
+`;
+
+let alerts='';
+if(noHelmet.length)alerts+=`<div class="alert-box alert-danger"><i class="fas fa-exclamation-circle"></i>🔴 HIGH — <strong>${noHelmet.length} worker(s)</strong> detected <strong>WITHOUT HELMET!</strong> Immediate action required.</div>`;
+if(noVest.length)alerts+=`<div class="alert-box alert-warning"><i class="fas fa-exclamation-triangle"></i>🟡 MEDIUM — <strong>${noVest.length} worker(s)</strong> detected <strong>WITHOUT SAFETY VEST.</strong></div>`;
+if(safe.length===workers.length&&workers.length)alerts+=`<div class="alert-box alert-success"><i class="fas fa-check-circle"></i>✅ All <strong>${workers.length} worker(s)</strong> wearing proper PPE. Site compliant!</div>`;
+if(vehicles.length){
+const names=[...new Set(vehicles.map(v=>v.label))].join(', ');
+alerts+=`<div class="alert-box alert-info"><i class="fas fa-truck"></i>🟢 LOW — ${vehicles.length} vehicle(s) detected: ${names}</div>`;
+}
+document.getElementById('alertArea').innerHTML=alerts;
+
+let rows='';
+detections.forEach((d,i)=>{
+const isW=d.label==='Worker';
+const hI=isW?(d.helmet?'✅':'❌'):'—';
+const vI=isW?(d.vest?'✅':'❌'):'—';
+let st;
+if(isW)st=(d.helmet&&d.vest)?'<span style="color:var(--success)">✅ Safe</span>':'<span style="color:var(--danger)">⚠️ Violation</span>';
+else st='<span style="color:var(--neon-blue)">✔ Detected</span>';
+rows+=`<tr><td>${i+1}</td><td><strong>${d.label.toUpperCase()}</strong></td><td>${Math.round(d.conf*100)}%</td><td>${hI}</td><td>${vI}</td><td>${st}</td></tr>`;
+});
+document.getElementById('detTable').innerHTML=`<table><thead><tr><th>#</th><th>Object</th><th>Confidence</th><th>Helmet</th><th>Vest</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>`;
+
+document.getElementById('rptWorkers').textContent=workers.length;
+document.getElementById('rptPPE').textContent=compliancePct+'%';
+document.getElementById('rptHelmet').textContent=noHelmet.length;
+document.getElementById('rptVest').textContent=noVest.length;
+}
+
+/* ===========================================
+   CHART CONFIG
+=========================================== */
+Chart.defaults.color='#94a3b8';
+Chart.defaults.borderColor='rgba(255,255,255,0.04)';
+Chart.defaults.font.family='Inter';
+const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+new Chart(document.getElementById('energyBarChart'),{type:'bar',data:{labels:months,datasets:[{label:'Conventional',data:[4500,4200,4800,5200,5800,6200,6500,6300,5500,4800,4300,4600],backgroundColor:'rgba(239,68,68,0.7)',borderRadius:6,borderSkipped:false},{label:'AI Optimized',data:[3200,2900,3400,3600,4000,4200,4400,4300,3800,3400,3000,3200],backgroundColor:'rgba(34,197,94,0.7)',borderRadius:6,borderSkipped:false}]},options:{responsive:true,animation:{duration:1500,easing:'easeOutQuart'},plugins:{legend:{position:'bottom',labels:{usePointStyle:true,padding:15}}},scales:{y:{beginAtZero:true,grid:{color:'rgba(255,255,255,0.03)'}},x:{grid:{display:false}}}}});
+
+new Chart(document.getElementById('solarLineChart'),{type:'line',data:{labels:months,datasets:[{label:'Solar Generation',data:[800,1000,1400,1800,2200,2500,2300,2100,1600,1200,900,700],borderColor:'#eab308',backgroundColor:'rgba(234,179,8,0.08)',fill:true,tension:0.4,borderWidth:2,pointRadius:3,pointBackgroundColor:'#eab308'},{label:'Building Load',data:[3200,2900,3400,3600,4000,4200,4400,4300,3800,3400,3000,3200],borderColor:'#3b82f6',backgroundColor:'rgba(59,130,246,0.05)',fill:true,tension:0.4,borderWidth:2,pointRadius:3,pointBackgroundColor:'#3b82f6'}]},options:{responsive:true,animation:{duration:1500},plugins:{legend:{position:'bottom',labels:{usePointStyle:true,padding:15}}},scales:{y:{grid:{color:'rgba(255,255,255,0.03)'}},x:{grid:{display:false}}}}});
+
+new Chart(document.getElementById('energyPieChart'),{type:'doughnut',data:{labels:['HVAC','Lighting','Equipment','Other'],datasets:[{data:[45,25,20,10],backgroundColor:['rgba(239,68,68,0.8)','rgba(234,179,8,0.8)','rgba(59,130,246,0.8)','rgba(168,85,247,0.8)'],borderWidth:0,hoverOffset:8}]},options:{responsive:true,animation:{duration:1500,animateRotate:true},plugins:{legend:{position:'bottom',labels:{usePointStyle:true,padding:12}}},cutout:'60%'}});
+
+new Chart(document.getElementById('sourcePieChart'),{type:'doughnut',data:{labels:['Solar PV','Wind','Grid'],datasets:[{data:[40,10,50],backgroundColor:['rgba(234,179,8,0.8)','rgba(34,197,94,0.8)','rgba(107,114,128,0.8)'],borderWidth:0,hoverOffset:8}]},options:{responsive:true,animation:{duration:1500,animateRotate:true},plugins:{legend:{position:'bottom',labels:{usePointStyle:true,padding:12}}},cutout:'60%'}});
+
+new Chart(document.getElementById('waterBarChart'),{type:'bar',data:{labels:months,datasets:[{label:'Rainfall (mm)',data:[15,10,20,45,65,180,280,250,170,60,20,10],backgroundColor:'rgba(96,165,250,0.7)',borderRadius:6,borderSkipped:false},{label:'Harvested (KL)',data:[12,8,16,36,52,144,224,200,136,48,16,8],backgroundColor:'rgba(52,211,153,0.7)',borderRadius:6,borderSkipped:false}]},options:{responsive:true,animation:{duration:1500},plugins:{legend:{position:'bottom',labels:{usePointStyle:true,padding:15}}},scales:{y:{beginAtZero:true,grid:{color:'rgba(255,255,255,0.03)'}},x:{grid:{display:false}}}}});
+
+new Chart(document.getElementById('waterLineChart'),{type:'line',data:{labels:months,datasets:[{label:'Municipal Water (KL)',data:[80,82,78,60,45,30,20,25,35,55,75,80],borderColor:'#ef4444',backgroundColor:'rgba(239,68,68,0.06)',fill:true,tension:0.4,borderWidth:2,pointRadius:3,pointBackgroundColor:'#ef4444'}]},options:{responsive:true,animation:{duration:1500},plugins:{legend:{position:'bottom',labels:{usePointStyle:true,padding:15}}},scales:{y:{grid:{color:'rgba(255,255,255,0.03)'}},x:{grid:{display:false}}}}});
+
+new Chart(document.getElementById('waterPieChart'),{type:'doughnut',data:{labels:['Irrigation','Toilet Flush','Cooling','Cleaning'],datasets:[{data:[35,30,20,15],backgroundColor:['rgba(52,211,153,0.8)','rgba(96,165,250,0.8)','rgba(251,191,36,0.8)','rgba(248,113,113,0.8)'],borderWidth:0,hoverOffset:8}]},options:{responsive:true,animation:{duration:1500,animateRotate:true},plugins:{legend:{position:'bottom',labels:{usePointStyle:true,padding:12}}},cutout:'60%'}});
+
+new Chart(document.getElementById('tankGauge'),{type:'bar',data:{labels:['Tank Level'],datasets:[{label:'Filled',data:[72],backgroundColor:'rgba(59,130,246,0.8)',borderRadius:8,borderSkipped:false},{label:'Empty',data:[28],backgroundColor:'rgba(255,255,255,0.04)',borderRadius:8,borderSkipped:false}]},options:{indexAxis:'y',responsive:true,animation:{duration:1500},plugins:{legend:{position:'bottom',labels:{usePointStyle:true,padding:12}},title:{display:true,text:'🪣 72% Full — Status: ✅ Sufficient',font:{size:13,weight:'600'},color:'#f1f5f9',padding:{bottom:15}}},scales:{x:{stacked:true,max:100,ticks:{callback:v=>v+'%'},grid:{color:'rgba(255,255,255,0.03)'}},y:{stacked:true,grid:{display:false}}}}});
+
+/* ===========================================
+   DOWNLOAD REPORT
+=========================================== */
+function downloadReport(){
+const now=new Date();
+const ds=now.toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'});
+const w=document.getElementById('rptWorkers').textContent;
+const p=document.getElementById('rptPPE').textContent;
+const hv=document.getElementById('rptHelmet').textContent;
+const vv=document.getElementById('rptVest').textContent;
+const report=`
+=========================================================
+   AI-BASED CONSTRUCTION SITE MONITORING REPORT
+=========================================================
+Generated : ${ds}
+Prepared By: Site Engineer
+Project   : Smart Sustainable Building
+Location  : Mumbai, Maharashtra, India
+Phase     : Superstructure — Floor 5 of 12
+Completion: 42%
+
+---------------------------------------------------------
+ SAFETY SUMMARY
+---------------------------------------------------------
+  Workers Monitored      : ${w}
+  PPE Compliance         : ${p}
+  Helmet Violations      : ${hv}
+  Vest Violations        : ${vv}
+  Accidents Today        : 0
+
+---------------------------------------------------------
+ ENERGY PERFORMANCE
+---------------------------------------------------------
+  Annual Saved           : 14,200 kWh  (32%)
+  Solar PV Generation    : 16,700 kWh
+  CO2 Reduced            : 4.2 tons
+  Cost Saved             : INR 1,13,600
+
+---------------------------------------------------------
+ WATER PERFORMANCE
+---------------------------------------------------------
+  Rainwater Harvested    : 900 KL
+  Municipal Reduced      : 45%
+  Tank Level             : 72%
+  Cost Saved             : INR 40,500
+
+---------------------------------------------------------
+ ACTION ITEMS
+---------------------------------------------------------
+  [HIGH]   ${hv} workers without helmets — enforce immediately
+  [MEDIUM] ${vv} workers missing vests — issue warning
+  [LOW]    Schedule solar-panel cleaning
+  [LOW]    Prepare overflow routing for tank
+
+=========================================================
+  Report by: AI CONSTRUCTION MONITOR
+  AI Construction Site Monitor (c) 2025
+=========================================================
+`;
+const blob=new Blob([report],{type:'text/plain'});
+const url=URL.createObjectURL(blob);
+const a=document.createElement('a');
+a.href=url;a.download=`Site_Report_${now.toISOString().slice(0,10)}.txt`;
+a.click();URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>
+```
